@@ -1,0 +1,57 @@
+{
+  "title": "Why \"Zero-Trust\" Networks Treat Every Internal Server Like a Potential Hacker \u2014 Engineering Cheat Sheet",
+  "subtitle": "Eliminate implicit trust by enforcing continuous authentication for every internal request.",
+  "summary": "Zero-Trust is a security model assuming the network perimeter is already compromised. It requires strict identity verification and least-privilege access for every service-to-service interaction, preventing lateral movement of attackers within internal infrastructure.",
+  "key_concepts": [
+    {
+      "name": "Micro-segmentation",
+      "detail": "Divides the network into granular zones, enforcing traffic policies at the workload level to prevent unauthorized lateral movement between isolated services within the internal cloud environment."
+    },
+    {
+      "name": "Mutual TLS (mTLS)",
+      "detail": "Cryptographic protocol ensuring both client and server verify each other's identity via X.509 certificates, securing data-in-transit and ensuring only authorized services can establish connection sessions."
+    },
+    {
+      "name": "Least Privilege Access",
+      "detail": "Principle limiting service permissions to the absolute minimum required for specific tasks; utilizes RBAC or ABAC to restrict resource access, reducing the blast radius of compromises."
+    }
+  ],
+  "code_cheatsheet": [
+    {
+      "language": "bash",
+      "code": "istioctl proxy-config secret <pod-name> -n <namespace>",
+      "explanation": "Inspects local mTLS certificate material to verify that identity-based encryption is correctly configured for the sidecar proxy."
+    },
+    {
+      "language": "python",
+      "code": "context.get('user_claims').get('role') == 'admin'",
+      "explanation": "Validates JWT claims at the application gateway or service layer to ensure requests meet authorization requirements before execution."
+    }
+  ],
+  "best_practices": [
+    "Never rely on IP-based allowlisting; always authenticate identity via short-lived tokens or mTLS.",
+    "Implement automated certificate rotation to minimize the risk of compromised key exposure.",
+    "Enforce comprehensive audit logging for all service-to-service requests to enable post-incident forensic analysis.",
+    "Utilize sidecar proxies (Service Mesh) to offload security logic, keeping application code lightweight and decoupled."
+  ],
+  "interview_qa": [
+    {
+      "question": "How does Zero-Trust affect the blast radius of a microservices architecture?",
+      "answer": "By eliminating implicit trust, Zero-Trust prevents an attacker who breaches one service from automatically accessing others. It forces lateral authentication, meaning each hop requires a new verification, effectively compartmentalizing infrastructure."
+    }
+  ],
+  "quiz": {
+    "question": "Which mechanism best prevents lateral movement in a compromised microservices cluster?",
+    "options": [
+      "Strict mTLS and micro-segmentation",
+      "Perimeter firewalls and VPNs",
+      "Private subnets and NAT"
+    ],
+    "correct_index": 0,
+    "explanation": "mTLS and micro-segmentation enforce identity at every hop, preventing unauthorized lateral travel. Firewalls and subnets rely on perimeter security, which fails immediately once an internal service is breached."
+  },
+  "topic": "Why \"Zero-Trust\" Networks Treat Every Internal Server Like a Potential Hacker",
+  "slug": "why-zero-trust-networks-treat-every-internal-server-like-a-potential-hacker",
+  "keyword": "ZERO",
+  "created_at": "2026-12-24T04:59:50.894924+00:00"
+}
