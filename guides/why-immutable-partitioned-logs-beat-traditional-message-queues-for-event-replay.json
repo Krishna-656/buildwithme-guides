@@ -1,0 +1,57 @@
+{
+  "title": "Why \"Immutable Partitioned Logs\" Beat Traditional Message Queues for Event Replay \u2014 Engineering Cheat Sheet",
+  "subtitle": "Decoupling storage from consumption for infinite, idempotent state reconstruction.",
+  "summary": "Immutable logs treat events as an append-only sequence, decoupling producers from consumers by retaining data on disk. Unlike traditional queues that delete consumed messages, logs allow multiple consumers to traverse the stream at their own pace, enabling reliable event sourcing and state recovery.",
+  "key_concepts": [
+    {
+      "name": "Immutable Append-Only Log",
+      "detail": "Events are strictly ordered and persisted to disk. Immutability ensures data integrity, while sequential I/O provides high-throughput performance superior to random-access database lookups or ephemeral queue structures."
+    },
+    {
+      "name": "Consumer Offsets",
+      "detail": "Decouples consumption from storage by maintaining a pointer per consumer group. This enables independent re-processing of streams, \"time-travel\" debugging, and multiple downstream systems consuming the same data."
+    },
+    {
+      "name": "Horizontal Partitioning (Sharding)",
+      "detail": "Distributes event streams across multiple nodes via partition keys. This ensures strict ordering within a partition while enabling massive horizontal scalability and parallel processing of independent sub-streams."
+    }
+  ],
+  "code_cheatsheet": [
+    {
+      "language": "bash",
+      "code": "kafka-consumer-groups --reset-offsets --execute --to-earliest --topic orders",
+      "explanation": "Forces a consumer group back to the start of the log to reprocess all historical events."
+    },
+    {
+      "language": "python",
+      "code": "for msg in consumer: process(msg); commit_offset(msg.offset)",
+      "explanation": "Explicit offset management ensures at-least-once delivery; commits are decoupled from actual message ingestion/processing timing."
+    }
+  ],
+  "best_practices": [
+    "Retain data longer than predicted business needs to enable post-mortem analysis.",
+    "Use deterministic partitioning keys to maintain strict causal ordering of related events.",
+    "Ensure all downstream consumers are idempotent to handle redundant event processing during replay.",
+    "Monitor consumer lag to detect bottlenecks before data staleness triggers system-wide latency."
+  ],
+  "interview_qa": [
+    {
+      "question": "How do immutable logs facilitate 'Time Travel' debugging?",
+      "answer": "Since logs persist events rather than deleting them, you can reset a consumer's offset to a historical timestamp. This allows you to replay the exact production traffic against a new code version in a staging environment to reproduce bugs."
+    }
+  ],
+  "quiz": {
+    "question": "Why would you choose an immutable log over a traditional queue for microservices?",
+    "options": [
+      "Enable independent event replay",
+      "Achieve lower message latency",
+      "Remove disk I/O dependency"
+    ],
+    "correct_index": 0,
+    "explanation": "Immutable logs allow consumers to re-read data at any time, which is critical for disaster recovery and state auditing. Queues typically delete messages upon acknowledgment, preventing any form of historical event replay."
+  },
+  "topic": "Why \"Immutable Partitioned Logs\" Beat Traditional Message Queues for Event Replay",
+  "slug": "why-immutable-partitioned-logs-beat-traditional-message-queues-for-event-replay",
+  "keyword": "IMMUTABLE",
+  "created_at": "2026-12-31T09:42:54.060347+00:00"
+}

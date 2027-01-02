@@ -1,0 +1,57 @@
+{
+  "title": "Why \"Hardware-Assisted Branch Target Buffers\" Stop Indirect Jump Stalls in Modern CPUs \u2014 Engineering Cheat Sheet",
+  "subtitle": "Eliminating pipeline bubbles by predicting indirect branch destinations via hardware caching.",
+  "summary": "Branch Target Buffers (BTBs) act as associative caches for branch targets, allowing CPUs to predict destination addresses before instruction decoding completes. This mechanism prevents pipeline stalls caused by indirect jumps, such as virtual function calls or switch statements, by maintaining high-speed branch prediction metadata.",
+  "key_concepts": [
+    {
+      "name": "Indirect Jump Stall",
+      "detail": "A pipeline stall occurring when the CPU cannot determine the target address of an indirect jump (e.g., jump to register) until the instruction executes, wasting multiple clock cycles."
+    },
+    {
+      "name": "BTB (Branch Target Buffer)",
+      "detail": "A specialized associative cache storing the source address of previous branches alongside their known destination. Hardware uses this to speculative-fetch instructions before the jump is even executed."
+    },
+    {
+      "name": "Speculative Execution",
+      "detail": "The processor guesses the target branch outcome using the BTB to keep the pipeline full; if the guess is correct, execution continues without the latency penalty."
+    }
+  ],
+  "code_cheatsheet": [
+    {
+      "language": "cpp",
+      "code": "virtual void process() override; // Devirtualization opportunity",
+      "explanation": "Compilers try to devirtualize calls to eliminate indirect jumps, allowing the BTB to effectively predict static targets instead of variable pointers."
+    },
+    {
+      "language": "bash",
+      "code": "perf stat -e branches,branch-misses ./app",
+      "explanation": "Measures branch prediction accuracy to identify code hot-spots causing high stall counts due to mispredicted or unpredictable indirect jumps."
+    }
+  ],
+  "best_practices": [
+    "Prefer monomorphic call sites over polymorphic ones to stabilize BTB target predictions.",
+    "Minimize deep virtual call chains to reduce the pressure on branch predictor state tables.",
+    "Use Profile-Guided Optimization (PGO) to allow the compiler to reorganize code for predictable branching.",
+    "Keep critical loops branch-lean to maximize the effectiveness of the CPU's limited hardware cache resources."
+  ],
+  "interview_qa": [
+    {
+      "question": "How does an indirect jump stall impact the performance of a high-throughput microservice?",
+      "answer": "Each misprediction flushes the instruction pipeline, causing a 'bubble' of wasted cycles proportional to pipeline depth. In high-throughput systems, frequent stalls aggregate into significant latency tail-end spikes and decreased instructions-per-clock (IPC)."
+    }
+  ],
+  "quiz": {
+    "question": "Which code pattern most frequently triggers indirect jump stalls due to BTB misses?",
+    "options": [
+      "Heavy virtual method dispatching",
+      "Simple integer constant addition",
+      "Linear array bounds iteration"
+    ],
+    "correct_index": 0,
+    "explanation": "Virtual method dispatch uses a vtable lookup, resulting in an indirect jump that is harder for the BTB to cache than static calls. Constant additions and linear loops rely on predictable instruction flow that modern branch predictors handle with nearly 100% accuracy."
+  },
+  "topic": "Why \"Hardware-Assisted Branch Target Buffers\" Stop Indirect Jump Stalls in Modern CPUs",
+  "slug": "why-hardware-assisted-branch-target-buffers-stop-indirect-jump-stalls-in-modern-cpus",
+  "keyword": "HARDWARE",
+  "created_at": "2026-12-30T09:51:18.804801+00:00"
+}
